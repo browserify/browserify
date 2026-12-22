@@ -44,6 +44,7 @@
     "https-browserify": "^1.0.0",
     "inherits": "~2.0.1",
     "insert-module-globals": "^7.2.1",
+    "is-core-module": "^2.19.0",
     "JSONStream": "^1.0.3",
     "labeled-stream-splicer": "^2.0.0",
     "mkdirp-classic": "^0.5.2",

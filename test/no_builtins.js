@@ -2,6 +2,7 @@ var browserify = require('../');
 var test = require('tap').test;
 var path = require('path');
 var vm = require('vm');
+var isCoreModule = require('is-core-module');
 
 test('builtins false', function (t) {
     t.plan(1);
@@ -66,7 +67,9 @@ test('builtins object', function (t) {
 });
 
 [ { node: true }, { builtins: false } ].forEach(function (opts) {
-    test('node: builtins are external with ' + Object.keys(opts)[0], function (t) {
+    test('node: builtins are external with ' + Object.keys(opts)[0], {
+        skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
+    }, function (t) {
         var b = browserify(__dirname + '/no_builtins/node-prefix.js', opts);
         var done = false;
         b.bundle(function (err, src) {
@@ -82,5 +85,16 @@ test('builtins object', function (t) {
             t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
             t.end();
         });
+    });
+});
+
+test('unknown node: names are not treated as builtins', function (t) {
+    var b = browserify(__dirname + '/no_builtins/node-prefix-missing.js', { builtins: false });
+    var done = false;
+    b.bundle(function (err) {
+        if (done) return;
+        done = true;
+        t.ok(err, 'missing core module should cause a bundle error');
+        t.end();
     });
 });
