@@ -17,6 +17,7 @@ var xtend = require('xtend');
 var isArray = Array.isArray;
 var defined = require('defined');
 var hasOwn = require('hasown');
+var isCoreModule = require('is-core-module');
 var sanitize = require('htmlescape').sanitize;
 var shasum = require('shasum-object');
 
@@ -491,6 +492,7 @@ Browserify.prototype._createDeps = function (opts) {
         if (opts.filter && !opts.filter(id)) return false;
         if (self._external.indexOf(id) >= 0) return false;
         if (self._exclude.indexOf(id) >= 0) return false;
+        if (opts.builtins === false && isCoreModule(id)) return false;
         if (opts.bundleExternal === false && isExternalModule(id)) {
             return false;
         }

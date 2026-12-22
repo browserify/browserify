@@ -1,0 +1,1 @@
+require('node:missing-builtin');
