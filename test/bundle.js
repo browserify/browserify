@@ -16,7 +16,8 @@ test('bundle', function (t) {
             clearTimeout : clearTimeout,
             console : console
         };
-        vm.runInNewContext(src, c);
+        // without `globalThis`, deps of `seq` need `global` to find typed arrays
+        vm.runInNewContext('var global = this;' + src, c);
         
         c.require('seq')([1,2,3])
             .parMap_(function (next, x) {
