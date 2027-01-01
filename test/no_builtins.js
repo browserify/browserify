@@ -2,6 +2,7 @@ var browserify = require('../');
 var test = require('tap').test;
 var path = require('path');
 var vm = require('vm');
+var isCoreModule = require('is-core-module');
 
 test('builtins false', function (t) {
     t.plan(1);
@@ -62,5 +63,62 @@ test('builtins object', function (t) {
             t.equal(msg, expected.shift());
         }
         vm.runInNewContext(src, c);
+    });
+});
+
+test('node: builtins are external with node: true', {
+    skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
+}, function (t) {
+    var b = browserify({
+        entries: [ __dirname + '/no_builtins/node-prefix.js' ],
+        node: true
+    });
+    var done = false;
+    b.bundle(function (err, src) {
+        if (done) return;
+        done = true;
+        t.error(err);
+        if (err) return t.end();
+        var ids = [];
+        vm.runInNewContext(src, {
+            console: { log: function () {} },
+            require: function (id) { ids.push(id); }
+        });
+        t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
+        t.end();
+    });
+});
+
+test('node: builtins are external with builtins: false', {
+    skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
+}, function (t) {
+    var b = browserify({
+        entries: [ __dirname + '/no_builtins/node-prefix.js' ],
+        builtins: false
+    });
+    var done = false;
+    b.bundle(function (err, src) {
+        if (done) return;
+        done = true;
+        t.error(err);
+        if (err) return t.end();
+        var ids = [];
+        vm.runInNewContext(src, {
+            console: { log: function () {} },
+            require: function (id) { ids.push(id); }
+        });
+        t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
+        t.end();
+    });
+});
+
+test('unknown node: names are not treated as builtins', function (t) {
+    var b = browserify(__dirname + '/no_builtins/node-prefix-missing.js', { builtins: false });
+    var done = false;
+    b.bundle(function (err) {
+        if (done) return;
+        done = true;
+        t.ok(err, 'missing core module should cause a bundle error');
+        t.end();
     });
 });
