@@ -66,25 +66,49 @@ test('builtins object', function (t) {
     });
 });
 
-[ { node: true }, { builtins: false } ].forEach(function (opts) {
-    test('node: builtins are external with ' + Object.keys(opts)[0], {
-        skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
-    }, function (t) {
-        var b = browserify(__dirname + '/no_builtins/node-prefix.js', opts);
-        var done = false;
-        b.bundle(function (err, src) {
-            if (done) return;
-            done = true;
-            t.error(err);
-            if (err) return t.end();
-            var ids = [];
-            vm.runInNewContext(src, {
-                console: { log: function () {} },
-                require: function (id) { ids.push(id); }
-            });
-            t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
-            t.end();
+test('node: builtins are external with node: true', {
+    skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
+}, function (t) {
+    var b = browserify({
+        entries: [ __dirname + '/no_builtins/node-prefix.js' ],
+        node: true
+    });
+    var done = false;
+    b.bundle(function (err, src) {
+        if (done) return;
+        done = true;
+        t.error(err);
+        if (err) return t.end();
+        var ids = [];
+        vm.runInNewContext(src, {
+            console: { log: function () {} },
+            require: function (id) { ids.push(id); }
         });
+        t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
+        t.end();
+    });
+});
+
+test('node: builtins are external with builtins: false', {
+    skip: !isCoreModule('node:fs') || !isCoreModule('node:test')
+}, function (t) {
+    var b = browserify({
+        entries: [ __dirname + '/no_builtins/node-prefix.js' ],
+        builtins: false
+    });
+    var done = false;
+    b.bundle(function (err, src) {
+        if (done) return;
+        done = true;
+        t.error(err);
+        if (err) return t.end();
+        var ids = [];
+        vm.runInNewContext(src, {
+            console: { log: function () {} },
+            require: function (id) { ids.push(id); }
+        });
+        t.deepEqual(ids, [ 'node:fs', 'node:test' ]);
+        t.end();
     });
 });
 
