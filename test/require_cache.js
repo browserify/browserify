@@ -9,7 +9,8 @@ test('cached require results', function (t) {
     b.require('seq');
     b.bundle(function (err, src) {
         var c = {};
-        vm.runInNewContext(src, c);
+        // without `globalThis`, deps of `seq` need `global` to find typed arrays
+        vm.runInNewContext('var global = this;' + src, c);
         
         var seq0 = c.require('seq');
         var seq1 = c.require('seq');
