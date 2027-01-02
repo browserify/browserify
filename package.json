@@ -84,7 +84,6 @@
     "has-object-spread": "^1.0.0",
     "has-template-literals": "^1.0.0",
     "isstream": "^0.1.2",
-    "jiti": "^0.0.0",
     "make-generator-function": "^1.1.0",
     "semver": "^5.5.0",
     "seq": "0.3.5",
